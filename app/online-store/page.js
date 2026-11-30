@@ -2,21 +2,277 @@ import Icon from '@/components/Icon';
 import StoreClient from '@/components/StoreClient';
 import { Banner, Crumbs } from '@/components/PageBanner';
 import { getDb } from '@/lib/db';
+
 export const metadata = { title: 'Online Store' };
 export const dynamic = 'force-dynamic';
 
+const MOBILE_STORE_CSS = `
+  @media (max-width: 768px) {
+    .st-sec {
+      padding-top: 16px !important;
+      padding-bottom: 32px !important;
+      overflow-x: hidden !important;
+    }
+
+    .st-sec .wrap,
+    .st-sec .wrap > *,
+    .st-sec [class*="store"],
+    .st-sec [class*="st-"] {
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 1. Fix clipped "Filter & Categories" button so it fits 100% inside screen */
+    .st-sec button[class*="filter"],
+    .st-sec button[class*="tog"],
+    .st-sec .filter-btn,
+    .st-sec .st-filter-btn,
+    .st-sec .mob-filter-btn {
+      width: 100% !important;
+      max-width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      padding: 10px 14px !important;
+      font-size: 13.5px !important;
+      white-space: normal !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 2. Compact Heading & Count */
+    .st-sec h2 {
+      font-size: 20px !important;
+      line-height: 1.25 !important;
+      margin-bottom: 4px !important;
+    }
+
+    /* 3. Wrap Category Pills cleanly inside viewport (no sideways overflow bar) */
+    .st-sec [class*="pills"],
+    .st-sec [class*="tabs"],
+    .st-sec [class*="cats"],
+    .st-sec [class*="chips"],
+    .st-sec .st-bar,
+    .st-sec .store-bar {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+      gap: 6px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-bottom: 14px !important;
+    }
+
+    .st-sec [class*="pills"] button,
+    .st-sec [class*="tabs"] button,
+    .st-sec [class*="cats"] button,
+    .st-sec [class*="chips"] button,
+    .st-sec .st-bar button,
+    .st-sec .store-bar button {
+      flex: 0 1 auto !important;
+      padding: 6px 11px !important;
+      font-size: 12px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
+
+    /* 4. Compact 2-Column Vertical Scroll Product Grid fitted to screen */
+    .st-sec .grid,
+    .st-sec [class*="grid"] {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .st-sec .grid > *,
+    .st-sec [class*="grid"] > * {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 10px !important;
+      border-radius: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+
+    /* Category badge inside product card */
+    .st-sec .grid > * span:first-child,
+    .st-sec [class*="grid"] > * [class*="tag"],
+    .st-sec [class*="grid"] > * [class*="cat"],
+    .st-sec [class*="grid"] > * [class*="badge"] {
+      font-size: 9.5px !important;
+      padding: 3px 7px !important;
+      line-height: 1.2 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      align-self: flex-start !important;
+    }
+
+    /* Compact Product Image so card fits cleanly without giant zoom */
+    .st-sec .grid img,
+    .st-sec [class*="grid"] img {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 115px !important;
+      object-fit: contain !important;
+      background: #ffffff !important;
+      border-radius: 8px !important;
+      padding: 6px !important;
+      margin: 6px 0 8px !important;
+      box-sizing: border-box !important;
+    }
+
+    .st-sec .grid h3,
+    .st-sec [class*="grid"] h3 {
+      font-size: 13px !important;
+      line-height: 1.3 !important;
+      margin: 0 0 4px !important;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .st-sec .grid p,
+    .st-sec [class*="grid"] p {
+      font-size: 11.5px !important;
+      line-height: 1.38 !important;
+      margin: 0 0 8px !important;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .st-sec .grid button,
+    .st-sec .grid a.btn,
+    .st-sec [class*="grid"] button,
+    .st-sec [class*="grid"] a.btn {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 7px 8px !important;
+      font-size: 11.5px !important;
+      justify-content: center !important;
+      margin-top: auto !important;
+    }
+
+    /* 5. Compact 2x2 Trust Strip */
+    .st-sec .card.trust {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      padding: 12px !important;
+      margin-top: 18px !important;
+      border-radius: 14px !important;
+    }
+
+    .st-sec .card.trust > div {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      text-align: center !important;
+      gap: 5px !important;
+      padding: 8px 6px !important;
+      background: #fffaf5;
+      border: 1px solid #f2d5be;
+      border-radius: 10px;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+    }
+
+    /* 6. Compact 2x2 How to Order Flow */
+    .st-sec .how {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      padding: 12px !important;
+      margin-top: 12px !important;
+      border-radius: 14px !important;
+    }
+
+    .st-sec .how b {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      font-size: 14px !important;
+    }
+
+    .st-sec .how span {
+      display: block !important;
+      background: #ffffff;
+      border: 1px solid #efd2ba;
+      border-radius: 9px;
+      padding: 7px 9px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      color: var(--dark, #31190b);
+    }
+  }
+`;
+
 export default function Store() {
-  const products = getDb().prepare('SELECT * FROM store_products ORDER BY popularity DESC').all();
+  const rows = getDb()
+    .prepare('SELECT * FROM store_products ORDER BY popularity DESC')
+    .all();
+
+  // Strip pricing fields so prices are never exposed in the client payload
+  const products = rows.map(({ price, ...rest }) => rest);
+
   return (
     <>
-      <Banner title="Magnova Online Store" sub="Buy Standard Magnetic Components Online – Quick, Easy and Secure" img="/images/hero-products.jpg" />
-      <Crumbs trail={[['Online Stores']]} />
-      <section className="sec"><div className="wrap">
-        <StoreClient products={products} />
-        <div className="card trust">{[['lock', 'Secure Payments'], ['truck', 'Reliable Shipping'], ['undo', 'Easy Returns'], ['headset', 'Customer Support']].map(([i, t]) => <div key={t}><Icon name={i} size={32} />{t}</div>)}</div>
-        <div className="how"><b><Icon name="cart" className="" style={{ marginRight: 8 }} />How to Order?</b>
-          {['Select Products', 'Add to Cart', 'Make Payment', 'Get it Delivered'].map((t, i) => <span key={t}>{i + 1}. {t}{i < 3 && ' →'}</span>)}</div>
-      </div></section>
+      <Banner
+        title="Magnova Online Store"
+        sub="Select Standard Magnetic Components Online – Add to Cart & Proceed to Checkout"
+        img="/images/hero-products.jpg"
+      />
+      <Crumbs trail={[['Online Store']]} />
+      <section className="sec st-sec">
+        <div className="wrap">
+          <StoreClient products={products} />
+
+          <div className="card trust">
+            {[
+              ['check', 'Quality Tested'],
+              ['truck', 'Reliable Shipping'],
+              ['gear', 'Custom Specs Available'],
+              ['headset', 'Engineering Support'],
+            ].map(([i, t]) => (
+              <div key={t}>
+                <Icon name={i} size={28} />
+                {t}
+              </div>
+            ))}
+          </div>
+
+          <div className="how">
+            <b>
+              <Icon name="cart" className="" style={{ marginRight: 8 }} />
+              How to Order?
+            </b>
+            {[
+              'Select Products',
+              'Add to Cart',
+              'Login & Checkout',
+              'Get it Delivered',
+            ].map((t, i) => (
+              <span key={t}>
+                {i + 1}. {t}
+                {i < 3 && ' →'}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <style dangerouslySetInnerHTML={{ __html: MOBILE_STORE_CSS }} />
+      </section>
     </>
   );
 }

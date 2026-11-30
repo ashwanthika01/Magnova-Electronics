@@ -42,57 +42,78 @@ export default function HeroSlider() {
 
             <div className="hx-shade" />
 
-            <div className="hx-content">
-              <h2 className="hx-title">
-                {s.title}
-                <span className="hx-accent">{s.accent}</span>
-              </h2>
+            <div className="hx-inner">
+              <div className="hx-content">
+                <h2 className="hx-title">
+                  {s.title}
+                  <span className="hx-accent">{s.accent}</span>
+                </h2>
 
-              <div className="hx-bar" />
+                {/* Golden curved swoosh matching reference design */}
+                <svg
+                  className="hx-swoosh"
+                  viewBox="0 0 360 18"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id={`hxGrad-${k}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#d9771e" stopOpacity="0.2" />
+                      <stop offset="50%" stopColor="#f7b24d" stopOpacity="1" />
+                      <stop offset="100%" stopColor="#d9771e" stopOpacity="0.2" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 4 15 Q 180 1 356 15 Q 180 6 4 15 Z"
+                    fill={`url(#hxGrad-${k})`}
+                  />
+                </svg>
 
-              <p className="hx-text">{s.text}</p>
+                <p className="hx-text">{s.text}</p>
+
+                <Link
+                  href="/products"
+                  className="hx-cta"
+                  tabIndex={k === i ? 0 : -1}
+                >
+                  <span>Explore Products</span>
+                  <Icon name="right" size={16} className="" />
+                </Link>
+              </div>
             </div>
-
-            <Link
-              href="/products"
-              className="hx-cta py-3 px-6"
-              tabIndex={k === i ? 0 : -1}
-            >
-              Explore Products
-              <Icon name="right" size={16} className="" />
-            </Link>
           </div>
         ))}
-      </section>
 
-      <div className="hx-dots">
-        {HERO_SLIDES.map((_, k) => (
-          <button
-            key={k}
-            className={k === i ? 'on' : ''}
-            onClick={() => setI(k)}
-            aria-label={`Slide ${k + 1}`}
-          />
-        ))}
-      </div>
+        <div className="hx-dots">
+          {HERO_SLIDES.map((_, k) => (
+            <button
+              key={k}
+              className={k === i ? 'on' : ''}
+              onClick={() => setI(k)}
+              aria-label={`Slide ${k + 1}`}
+            />
+          ))}
+        </div>
+      </section>
 
       {/* ===== ZOOM EFFECT (global so keyframes can never be scoped away) ===== */}
       <style jsx global>{`
         @keyframes hxKenBurns {
           0% {
             transform: scale(1) translate3d(0, 0, 0);
-            filter: brightness(0.85) saturate(1);
+            filter: brightness(0.95) saturate(1.02);
           }
           100% {
-            transform: scale(1.3) translate3d(-2%, -1.5%, 0);
-            filter: brightness(1) saturate(1.12);
+            transform: scale(1.08) translate3d(-1%, 0, 0);
+            filter: brightness(1.04) saturate(1.12);
           }
         }
 
         @keyframes hxRise {
           from {
             opacity: 0;
-            transform: translateY(28px);
+            transform: translateY(20px);
           }
           to {
             opacity: 1;
@@ -102,9 +123,11 @@ export default function HeroSlider() {
 
         @keyframes hxGrow {
           from {
+            opacity: 0;
             transform: scaleX(0);
           }
           to {
+            opacity: 1;
             transform: scaleX(1);
           }
         }
@@ -115,19 +138,11 @@ export default function HeroSlider() {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          object-position: center;
+          object-position: right center;
           display: block;
-          transform-origin: center center;
+          transform-origin: 78% 50%;
           will-change: transform;
           backface-visibility: hidden;
-        }
-
-        /* different zoom focus per slide */
-        .hx-outer .hx-slide:nth-child(3n + 2) .hx-img {
-          transform-origin: 25% 40%;
-        }
-        .hx-outer .hx-slide:nth-child(3n + 3) .hx-img {
-          transform-origin: 75% 60%;
         }
 
         /* runs for the active slide and keeps going while it fades out */
@@ -138,35 +153,36 @@ export default function HeroSlider() {
 
         /* staggered text entrance on the active slide */
         .hx-outer .hx-slide.on .hx-title {
-          animation: hxRise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+          animation: hxRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
         }
-        .hx-outer .hx-slide.on .hx-bar {
+        .hx-outer .hx-slide.on .hx-swoosh {
           transform-origin: left center;
-          animation: hxGrow 0.7s ease 0.7s both;
+          animation: hxGrow 0.65s ease 0.55s both;
         }
         .hx-outer .hx-slide.on .hx-text {
-          animation: hxRise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.8s both;
+          animation: hxRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.65s both;
         }
         .hx-outer .hx-slide.on .hx-cta {
-          animation: hxRise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 1.1s backwards;
+          animation: hxRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s backwards;
         }
       `}</style>
 
       <style jsx>{`
         .hx-outer {
           width: 100%;
-          padding: 24px 28px 0;
-          background: #fff;
+          background: var(--cream, #faf4ee);
           box-sizing: border-box;
         }
 
         .hx-card {
           position: relative;
           width: 100%;
-          height: clamp(440px, calc(100svh - 220px), 720px);
-          border-radius: 24px;
+          aspect-ratio: 16 / 4.2;
+          min-height: 290px;
+          max-height: 430px;
           overflow: hidden;
-          background: #111;
+          background: #231005;
+          border-bottom: 2px solid #5a3219;
         }
 
         .hx-slide {
@@ -186,189 +202,177 @@ export default function HeroSlider() {
           visibility: visible;
         }
 
+        /* Keeps text readable on the left while leaving the right side 100% clear */
         .hx-shade {
           position: absolute;
           inset: 0;
           background: linear-gradient(
             90deg,
-            rgba(0, 0, 0, 0.65) 0%,
-            rgba(0, 0, 0, 0.35) 40%,
-            rgba(0, 0, 0, 0) 70%
+            rgba(28, 12, 4, 0.88) 0%,
+            rgba(44, 20, 7, 0.65) 36%,
+            rgba(44, 20, 7, 0.12) 56%,
+            rgba(0, 0, 0, 0) 72%
           );
         }
 
+        .hx-inner {
+          position: relative;
+          z-index: 2;
+          max-width: 1200px;
+          height: 100%;
+          margin: 0 auto;
+          padding: 0 28px;
+          display: flex;
+          align-items: center;
+        }
+
         .hx-content {
-          position: absolute;
-          top: 50%;
-          left: clamp(24px, 6vw, 96px);
-          transform: translateY(-50%);
-          max-width: min(600px, 80%);
+          max-width: min(580px, 56%);
           color: #fff;
         }
 
         .hx-title {
           margin: 0;
-          font-size: clamp(30px, 4.6vw, 62px);
+          font-size: clamp(24px, 3.1vw, 42px);
           font-weight: 700;
-          line-height: 1.08;
-          letter-spacing: -0.02em;
-          color: #fff;
+          line-height: 1.12;
+          letter-spacing: -0.015em;
+          color: #ffffff;
+          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
         }
 
         .hx-accent {
           display: block;
-          color: var(--accent, #ffd84d);
+          color: #f3a646;
         }
 
-        .hx-bar {
-          width: 64px;
-          height: 4px;
-          border-radius: 4px;
-          background: var(--accent, #ffd84d);
-          margin: 20px 0;
+        .hx-swoosh {
+          display: block;
+          width: min(330px, 85%);
+          height: 13px;
+          margin: 8px 0 10px;
         }
 
         .hx-text {
-          margin: 0;
-          font-size: clamp(14px, 1.3vw, 18px);
-          line-height: 1.6;
-          color: rgba(255, 255, 255, 0.92);
-          max-width: 480px;
+          margin: 0 0 18px;
+          font-size: clamp(13px, 1vw, 15px);
+          line-height: 1.5;
+          color: #f7eadc;
+          max-width: 540px;
+          text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
         }
 
         :global(.hx-cta) {
-          position: absolute;
-          left: 0;
-          right: 0;
-          bottom: 20px;
-          margin: 0 auto;
-          width: fit-content;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 8px;
-          padding: 15px 34px;
-          background: #fff;
-          color: #111;
-          font-size: 16px;
-          font-weight: 600;
+          gap: 10px;
+          padding: 10px 22px;
+          background: linear-gradient(180deg, #f27a1a 0%, #c9500a 100%);
+          border: 1px solid #f59c42;
+          color: #ffffff;
+          font-size: 14px;
+          font-weight: 700;
           text-decoration: none;
           white-space: nowrap;
-          border-radius: 14px;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-          transition: background 0.2s ease, transform 0.2s ease,
+          border-radius: 8px;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+          transition: filter 0.2s ease, transform 0.2s ease,
             box-shadow 0.2s ease;
         }
 
         :global(.hx-cta:hover) {
-          background: #f4f4f4;
+          filter: brightness(1.08);
           transform: translateY(-2px);
-          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+          box-shadow: 0 10px 22px rgba(235, 94, 1, 0.4);
         }
 
         .hx-dots {
+          position: absolute;
+          bottom: 10px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 4;
           display: flex;
           justify-content: center;
           align-items: center;
           gap: 8px;
-          padding: 18px 0 16px;
         }
 
         .hx-dots button {
-          width: 10px;
-          height: 10px;
+          width: 9px;
+          height: 9px;
           padding: 0;
           border: 0;
           border-radius: 999px;
-          background: #111;
+          background: rgba(255, 255, 255, 0.5);
           cursor: pointer;
-          transition: width 0.3s ease;
+          transition: width 0.3s ease, background 0.3s ease;
         }
 
         .hx-dots button.on {
-          width: 30px;
+          width: 26px;
+          background: var(--orange, #eb5e01);
         }
 
         @media (max-width: 1024px) {
-          .hx-outer {
-            padding: 20px 20px 0;
-          }
-
           .hx-card {
-            height: clamp(420px, 65svh, 600px);
-            border-radius: 20px;
+            aspect-ratio: 16 / 5.4;
+            min-height: 270px;
           }
 
           .hx-content {
-            max-width: 75%;
+            max-width: 64%;
           }
         }
 
         @media (max-width: 768px) {
-          .hx-outer {
-            padding: 14px 14px 0;
+          .hx-card {
+            aspect-ratio: auto;
+            height: 340px;
+            min-height: 0;
           }
 
-          .hx-card {
-            height: clamp(460px, 78svh, 600px);
-            border-radius: 18px;
+          .hx-outer .hx-img {
+            object-position: 75% center;
           }
 
           .hx-shade {
             background: linear-gradient(
               180deg,
-              rgba(0, 0, 0, 0.7) 0%,
-              rgba(0, 0, 0, 0.45) 45%,
-              rgba(0, 0, 0, 0.1) 100%
+              rgba(28, 12, 4, 0.9) 0%,
+              rgba(44, 20, 7, 0.72) 55%,
+              rgba(28, 12, 4, 0.38) 100%
             );
           }
 
+          .hx-inner {
+            padding: 20px 18px 34px;
+          }
+
           .hx-content {
-            top: 28px;
-            left: 20px;
-            right: 20px;
-            max-width: none;
-            transform: none;
+            max-width: 100%;
           }
 
           .hx-title {
-            font-size: clamp(28px, 8.5vw, 38px);
+            font-size: clamp(22px, 6.2vw, 30px);
           }
 
-          .hx-bar {
-            width: 52px;
-            height: 3px;
-            margin: 14px 0;
+          .hx-swoosh {
+            width: min(250px, 78%);
+            height: 11px;
+            margin: 6px 0 8px;
           }
 
           .hx-text {
-            font-size: 14px;
-            line-height: 1.55;
-            max-width: none;
+            font-size: 13px;
+            line-height: 1.45;
+            margin-bottom: 14px;
           }
 
           :global(.hx-cta) {
-            bottom: 20px;
-            width: calc(100% - 40px);
-            max-width: 320px;
-            padding: 14px 24px;
-            font-size: 15px;
-            border-radius: 12px;
-          }
-
-          .hx-dots {
-            padding: 14px 0 12px;
-          }
-        }
-
-        @media (max-width: 380px) {
-          .hx-content {
-            align-items: center;
-            justify-content: center;
-          }
-
-          .hx-text {
-            font-size: 20px;
+            padding: 9px 18px;
+            font-size: 13.5px;
           }
         }
       `}</style>

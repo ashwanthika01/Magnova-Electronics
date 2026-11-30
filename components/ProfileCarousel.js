@@ -6,369 +6,283 @@ import Icon from './Icon';
 import { PRODUCTS } from '@/lib/data';
 
 export default function ProfileCarousel() {
-  const imgs = [PRODUCTS[4], PRODUCTS[1], PRODUCTS[2], PRODUCTS[3], PRODUCTS[0]].map((p) => p.card);
-  const n = imgs.length;
-  const half = Math.floor(n / 2);
+  const items = [PRODUCTS[4], PRODUCTS[1], PRODUCTS[2], PRODUCTS[3], PRODUCTS[0]].filter(Boolean);
+  const n = items.length;
 
-  const [s, setS] = useState(0);
+  const [start, setStart] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const next = () => setS((v) => (v + 1) % n);
-  const prev = () => setS((v) => (v + n - 1) % n);
+  const next = () => setStart((v) => (v + 1) % n);
+  const prev = () => setStart((v) => (v + n - 1) % n);
 
-  // Auto-advance every 3s, pauses while hovering. Restarts on any manual change.
   useEffect(() => {
-    if (paused) return;
-    const t = setTimeout(() => setS((v) => (v + 1) % n), 3000);
+    if (paused || n <= 1) return;
+    const t = setTimeout(() => setStart((v) => (v + 1) % n), 3500);
     return () => clearTimeout(t);
-  }, [s, paused, n]);
+  }, [start, paused, n]);
+
+  const visibleItems = Array.from({ length: Math.min(4, n) }, (_, idx) => {
+    const prod = items[(start + idx) % n];
+    return { prod, key: `${prod.slug || idx}-${idx}` };
+  });
 
   return (
     <div
-      className="pcx"
+      className="pf-box"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="pcx-left">
-        <div className="pcx-stage">
-          {imgs.map((src, k) => {
-            // offset from the centre slot: -half ... +half
-            const off = ((k - s + n + half) % n) - half;
-            const abs = Math.abs(off);
-            const visible = abs <= 1;
-            const active = off === 0;
-
-            return (
-              <div
-                key={k}
-                className={`pcx-item ${active ? 'active' : ''}`}
-                style={{
-                  transform: `translateX(calc(var(--gap) * ${off})) scale(${
-                    active ? 1.18 : visible ? 0.74 : 0.4
-                  })`,
-                  opacity: active ? 1 : visible ? 0.55 : 0,
-                  zIndex: active ? 3 : visible ? 2 : 1,
-                  pointerEvents: visible ? 'auto' : 'none',
-                }}
-                onClick={() => setS(k)}
-                aria-hidden={!visible}
-              >
-                <div className="pcx-float" style={{ animationDelay: `${k * -0.8}s` }}>
-                  {active && <span className="pcx-ring" />}
-                  <div className="pcx-circ">
-                    <img src={src} alt="Magnetic component" draggable={false} />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="pcx-controls">
-          <button className="pcx-arrow" onClick={prev} aria-label="Previous">
-            <Icon name="left" size={22} className="" />
+      <div className="pf-grid">
+        {/* Left: 4 Large Circular Product Cards with < > Chevrons */}
+        <div className="pf-carousel">
+          <button
+            type="button"
+            className="pf-arrow"
+            onClick={prev}
+            aria-label="Previous product"
+          >
+            <Icon name="left" size={30} className="" />
           </button>
 
-          <div className="pcx-dots">
-            {imgs.map((_, k) => (
-              <button
-                key={k}
-                className={k === s ? 'on' : ''}
-                onClick={() => setS(k)}
-                aria-label={`Go to image ${k + 1}`}
-              />
+          <div className="pf-circles">
+            {visibleItems.map(({ prod, key }, idx) => (
+              <Link
+                key={key}
+                href={`/products/${prod.slug}`}
+                className={`pf-circ pf-slot-${idx + 1}`}
+                aria-label={prod.name}
+                title={prod.name}
+              >
+                <img
+                  src={prod.card || prod.image}
+                  alt={prod.name}
+                  draggable={false}
+                />
+              </Link>
             ))}
           </div>
 
-          <button className="pcx-arrow" onClick={next} aria-label="Next">
-            <Icon name="right" size={22} className="" />
+          <button
+            type="button"
+            className="pf-arrow"
+            onClick={next}
+            aria-label="Next product"
+          >
+            <Icon name="right" size={30} className="" />
           </button>
+        </div>
+
+        {/* Right: Vertical Orange Divider + Larger "Our Profile" Block */}
+        <div className="pf-right">
+          <h3>Our Profile</h3>
+          <p>
+            Magnova is a trusted manufacturer of high-quality magnetic components
+            for industrial, renewable and power electronics applications.
+          </p>
+          <Link href="/profile" className="pf-btn">
+            <span>Know More</span>
+            <Icon name="right" size={18} className="" />
+          </Link>
         </div>
       </div>
 
-      <div className="pcx-txt">
-        <h3>
-          Our <span>Profile</span>
-        </h3>
-        <div className="pcx-bar" />
-        <p>
-          Magnova is a trusted manufacturer of high-quality magnetic components for industrial,
-          renewable and power electronics applications.
-        </p>
-        <Link href="/profile" className="pcx-btn">
-          Know More <Icon name="right" size={16} className="" />
-        </Link>
-      </div>
-
-      <style jsx global>{`
-        @keyframes pcxFloat {
-          0%,
-          100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-10px);
-          }
-        }
-
-        @keyframes pcxSpin {
-          to {
-            transform: rotate(360deg);
-          }
-        }
-
-        @keyframes pcxPulse {
-          0%,
-          100% {
-            box-shadow: 0 0 0 0 rgba(255, 216, 77, 0.35),
-              0 20px 50px rgba(0, 0, 0, 0.45);
-          }
-          50% {
-            box-shadow: 0 0 0 16px rgba(255, 216, 77, 0),
-              0 20px 50px rgba(0, 0, 0, 0.45);
-          }
-        }
-      `}</style>
-
       <style jsx>{`
-        .pcx {
-          --size: 200px;
-          --gap: 200px;
-          position: relative;
+        .pf-box {
+          width: 100%;
+          padding: 8px 0 14px;
+        }
+
+        .pf-grid {
           display: grid;
-          grid-template-columns: 1.2fr 1fr;
+          grid-template-columns: 1.9fr 1fr;
+          gap: 36px;
           align-items: center;
-          gap: 40px;
           width: 100%;
-          padding: 56px clamp(24px, 6vw, 96px);
-          border: 0;
-          border-radius: 0;
+        }
+
+        .pf-carousel {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          width: 100%;
+        }
+
+        .pf-arrow {
+          flex: 0 0 auto;
+          width: 42px;
+          height: 42px;
+          display: grid;
+          place-items: center;
           background: transparent;
-          color: #2e1a0e;
-          overflow: hidden;
-          box-sizing: border-box;
-        }
-
-        .pcx-left {
-          position: relative;
-          z-index: 2;
-        }
-
-        .pcx-stage {
-          position: relative;
-          height: 320px;
-        }
-
-        .pcx-item {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          width: var(--size);
-          height: var(--size);
-          margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
-          cursor: pointer;
-          transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1),
-            opacity 0.9s ease;
-          will-change: transform, opacity;
-        }
-
-        .pcx-float {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          animation: pcxFloat 5s ease-in-out infinite;
-        }
-
-        .pcx-circ {
-          width: 100%;
-          height: 100%;
-          border-radius: 50%;
-          overflow: hidden;
-          border: 4px solid rgba(255, 255, 255, 0.85);
-          background: #fff;
-          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-          transition: border-color 0.6s ease;
-        }
-
-        .pcx-item.active .pcx-circ {
-          border-color: var(--accent, #ffd84d);
-          animation: pcxPulse 2.4s ease-out infinite;
-        }
-
-        .pcx-circ img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-          transition: transform 0.9s ease;
-        }
-
-        .pcx-item.active .pcx-circ img {
-          transform: scale(1.08);
-        }
-
-        .pcx-ring {
-          position: absolute;
-          inset: -14px;
-          border-radius: 50%;
-          border: 2px dashed var(--accent, #ffd84d);
-          opacity: 0.7;
-          animation: pcxSpin 14s linear infinite;
-          pointer-events: none;
-        }
-
-        .pcx-controls {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 18px;
-          margin-top: 18px;
-        }
-
-        .pcx-arrow {
-          width: 46px;
-          height: 46px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 50%;
-          border: 1px solid rgba(46, 26, 14, 0.35);
-          background: rgba(46, 26, 14, 0.06);
-          color: #2e1a0e;
-          cursor: pointer;
-          transition: background 0.25s ease, color 0.25s ease,
-            transform 0.25s ease;
-        }
-
-        .pcx-arrow:hover {
-          background: var(--accent, #ffd84d);
-          color: #111;
-          transform: scale(1.1);
-        }
-
-        .pcx-dots {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .pcx-dots button {
-          width: 9px;
-          height: 9px;
-          padding: 0;
           border: 0;
-          border-radius: 999px;
-          background: rgba(46, 26, 14, 0.25);
+          color: var(--orange, #eb5e01);
           cursor: pointer;
-          transition: width 0.4s ease, background 0.4s ease;
+          border-radius: 50%;
+          transition: background 0.2s ease, transform 0.2s ease;
         }
 
-        .pcx-dots button.on {
-          width: 28px;
-          background: var(--accent, #ffd84d);
+        .pf-arrow:hover {
+          background: #fff1e6;
+          transform: scale(1.12);
         }
 
-        .pcx-txt {
-          position: relative;
-          z-index: 2;
+        .pf-circles {
+          flex: 1;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 20px;
+          align-items: center;
         }
 
-        .pcx-txt h3 {
-          margin: 0;
-          font-size: clamp(32px, 4vw, 52px);
+        :global(.pf-circ) {
+          width: 100%;
+          aspect-ratio: 1 / 1;
+          border-radius: 50%;
+          background: #ffffff;
+          border: 1.5px solid #f0d2bd;
+          box-shadow: 0 8px 22px rgba(77, 16, 15, 0.09);
+          display: grid;
+          place-items: center;
+          padding: 12%;
+          overflow: hidden;
+          transition: transform 0.28s ease, box-shadow 0.28s ease,
+            border-color 0.28s ease;
+        }
+
+        :global(.pf-circ:hover) {
+          transform: translateY(-5px);
+          border-color: var(--orange, #eb5e01);
+          box-shadow: 0 14px 28px rgba(235, 94, 1, 0.18);
+        }
+
+        :global(.pf-circ img) {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+          transition: transform 0.35s ease;
+        }
+
+        :global(.pf-circ:hover img) {
+          transform: scale(1.07);
+        }
+
+        .pf-right {
+          border-left: 2px solid #e09a63;
+          padding-left: 34px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .pf-right h3 {
+          margin: 0 0 12px;
+          font-size: clamp(28px, 2.4vw, 34px);
           font-weight: 700;
-          line-height: 1.08;
-          letter-spacing: -0.02em;
-          color: #2e1a0e;
+          color: var(--brown, #7a2a0c);
         }
 
-        .pcx-txt h3 span {
-          color: #d97706;
+        .pf-right p {
+          margin: 0 0 22px;
+          font-size: clamp(15.5px, 1.15vw, 17px);
+          line-height: 1.65;
+          color: var(--text, #2a1a12);
         }
 
-        .pcx-bar {
-          width: 64px;
-          height: 4px;
-          border-radius: 4px;
-          background: var(--accent, #ffd84d);
-          margin: 18px 0;
-        }
-
-        .pcx-txt p {
-          margin: 0 0 26px;
-          font-size: clamp(15px, 1.3vw, 18px);
-          line-height: 1.7;
-          color: rgba(46, 26, 14, 0.8);
-          max-width: 480px;
-        }
-
-        :global(.pcx-btn) {
+        :global(.pf-btn) {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          padding: 14px 28px;
-          border-radius: 14px;
-          background: #2e1a0e;
-          color: #fff;
+          gap: 10px;
+          padding: 12px 26px;
+          background: #ffffff;
+          border: 1.5px solid #e09a63;
+          border-radius: 9px;
+          color: var(--brown, #7a2a0c);
           font-size: 16px;
-          font-weight: 600;
+          font-weight: 700;
           text-decoration: none;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-          transition: background 0.25s ease, color 0.25s ease,
-            transform 0.25s ease, box-shadow 0.25s ease;
+          box-shadow: 0 3px 10px rgba(77, 16, 15, 0.07);
+          transition: background 0.2s ease, border-color 0.2s ease,
+            color 0.2s ease, transform 0.2s ease;
         }
 
-        :global(.pcx-btn:hover) {
-          background: var(--accent, #ffd84d);
-          color: #111;
-          transform: translateY(-3px);
-          box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+        :global(.pf-btn:hover) {
+          background: var(--orange, #eb5e01);
+          border-color: var(--orange, #eb5e01);
+          color: #ffffff;
+          transform: translateY(-2px);
         }
 
-        @media (max-width: 1100px) {
-          .pcx {
-            --size: 160px;
-            --gap: 160px;
-            padding: 44px 32px;
-            gap: 24px;
+        @media (max-width: 1080px) {
+          .pf-grid {
+            grid-template-columns: 1.6fr 1fr;
+            gap: 26px;
           }
 
-          .pcx-stage {
-            height: 270px;
+          .pf-circles {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+          }
+
+          :global(.pf-slot-4) {
+            display: none;
           }
         }
 
-        @media (max-width: 860px) {
-          .pcx {
+        @media (max-width: 820px) {
+          .pf-grid {
             grid-template-columns: 1fr;
-            text-align: center;
-            padding: 40px 20px;
+            gap: 28px;
           }
 
-          .pcx-txt p {
-            margin-left: auto;
-            margin-right: auto;
+          .pf-circles {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
           }
 
-          .pcx-bar {
-            margin-left: auto;
-            margin-right: auto;
+          :global(.pf-slot-4) {
+            display: none;
+          }
+
+          .pf-right {
+            border-left: 0;
+            border-top: 2px solid #e09a63;
+            padding-left: 0;
+            padding-top: 24px;
           }
         }
 
-        @media (max-width: 480px) {
-          .pcx {
-            --size: 128px;
-            --gap: 118px;
+        @media (max-width: 540px) {
+          .pf-carousel {
+            gap: 6px;
           }
 
-          .pcx-stage {
-            height: 230px;
+          .pf-arrow {
+            width: 34px;
+            height: 34px;
           }
 
-          .pcx-arrow {
-            width: 40px;
-            height: 40px;
+          .pf-circles {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+          }
+
+          :global(.pf-slot-3),
+          :global(.pf-slot-4) {
+            display: none;
+          }
+
+          .pf-right h3 {
+            font-size: 26px;
+          }
+
+          .pf-right p {
+            font-size: 15px;
+          }
+
+          :global(.pf-btn) {
+            width: 100%;
+            justify-content: center;
           }
         }
       `}</style>

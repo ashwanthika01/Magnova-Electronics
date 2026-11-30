@@ -5,7 +5,7 @@ import Footer from '@/components/Footer';
 
 export const metadata = {
   title: { default: 'Magnova – Magnetic Components for Power Electronics', template: '%s | Magnova' },
-  description: 'Magnova designs and manufactures toroidal transformers, inductors, high frequency transformers, SMPS transformers and custom magnetic components.',
+  description: 'Magnova designs and manufactures toroidal transformers, inductors, high frequency transformers, Current transformers and custom magnetic components.',
   icons: { icon: '/images/icon.png' },
 };
 

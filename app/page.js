@@ -21,7 +21,7 @@ export default function Home() {
       <HeroSlider />
       <section className="sec"><div className="wrap"><H2>Profile</H2><ProfileCarousel /></div></section>
       <div className="strip">{STRIP.map(([i, t]) => <div key={t}><Icon name={i} size={34} />{t}</div>)}</div>
-      <section className="sec"><div className="wrap"><H2 href="/products" link="View All Products">Product Range</H2>
+      <section className="sec"><div className="wrap"><H2 href="/products" link="View All Products">Products</H2>
         <div className="grid g5">{PRODUCTS.map((p) => <ProductCard key={p.slug} p={p} />)}</div></div></section>
       <section className="sec alt ab-sec"><div className="wrap ab">
         <div className="ab-media">

@@ -6,6 +6,61 @@ import { getDb } from '@/lib/db';
 export const metadata = { title: 'Online Store' };
 export const dynamic = 'force-dynamic';
 
+const FALLBACK_PRODUCTS = [
+  {
+    id: 1,
+    slug: 'toroidal-power-transformer',
+    name: 'Toroidal Power Transformer',
+    category: 'Toroidal Transformers',
+    short: 'Low-loss, low-stray-field toroidal power transformer custom-wound to specification.',
+    card: '/images/banner-toroid.jpg',
+    image: '/images/banner-toroid.jpg',
+    sku: 'MAG-TT-101',
+    specs: '50VA – 5000VA | 50/60Hz | Class F/H Insulation',
+    in_stock: 1,
+    popularity: 100,
+  },
+  {
+    id: 2,
+    slug: 'high-frequency-ferrite-transformer',
+    name: 'High Frequency Ferrite Transformer',
+    category: 'Toroidal Transformers',
+    short: 'Compact SMPS and inverter ferrite core transformers for high-efficiency power conversion.',
+    card: '/images/hero-products.jpg',
+    image: '/images/hero-products.jpg',
+    sku: 'MAG-HF-102',
+    specs: '20kHz – 500kHz | EE / ETD / PQ Cores',
+    in_stock: 1,
+    popularity: 95,
+  },
+  {
+    id: 3,
+    slug: 'toroidal-common-mode-choke',
+    name: 'Toroidal Common Mode Choke',
+    category: 'Inductors',
+    short: 'High-attenuation EMI/EMC line filter chokes for industrial and EV power electronics.',
+    card: '/images/toroidal-2.jpg',
+    image: '/images/toroidal-2.jpg',
+    sku: 'MAG-IN-201',
+    specs: '1A – 100A | High Impedance | RoHS Compliant',
+    in_stock: 1,
+    popularity: 90,
+  },
+  {
+    id: 4,
+    slug: 'power-line-filter-inductor',
+    name: 'Power Line Filter Inductor',
+    category: 'Inductors',
+    short: 'High-current DC/AC storage and differential-mode inductors with low core loss.',
+    card: '/images/main-inductors.jpg',
+    image: '/images/main-inductors.jpg',
+    sku: 'MAG-IN-202',
+    specs: 'Sendust / Iron Powder / Ferrite | Custom Inductance',
+    in_stock: 1,
+    popularity: 85,
+  },
+];
+
 const MOBILE_STORE_CSS = `
   @media (max-width: 768px) {
     .st-sec {
@@ -23,7 +78,6 @@ const MOBILE_STORE_CSS = `
       box-sizing: border-box !important;
     }
 
-    /* 1. Fix clipped "Filter & Categories" button so it fits 100% inside screen */
     .st-sec button[class*="filter"],
     .st-sec button[class*="tog"],
     .st-sec .filter-btn,
@@ -41,14 +95,12 @@ const MOBILE_STORE_CSS = `
       box-sizing: border-box !important;
     }
 
-    /* 2. Compact Heading & Count */
     .st-sec h2 {
       font-size: 20px !important;
       line-height: 1.25 !important;
       margin-bottom: 4px !important;
     }
 
-    /* 3. Wrap Category Pills cleanly inside viewport (no sideways overflow bar) */
     .st-sec [class*="pills"],
     .st-sec [class*="tabs"],
     .st-sec [class*="cats"],
@@ -77,7 +129,6 @@ const MOBILE_STORE_CSS = `
       white-space: nowrap !important;
     }
 
-    /* 4. Compact 2-Column Vertical Scroll Product Grid fitted to screen */
     .st-sec .grid,
     .st-sec [class*="grid"] {
       display: grid !important;
@@ -101,7 +152,6 @@ const MOBILE_STORE_CSS = `
       overflow: hidden !important;
     }
 
-    /* Category badge inside product card */
     .st-sec .grid > * span:first-child,
     .st-sec [class*="grid"] > * [class*="tag"],
     .st-sec [class*="grid"] > * [class*="cat"],
@@ -116,7 +166,6 @@ const MOBILE_STORE_CSS = `
       align-self: flex-start !important;
     }
 
-    /* Compact Product Image so card fits cleanly without giant zoom */
     .st-sec .grid img,
     .st-sec [class*="grid"] img {
       width: 100% !important;
@@ -164,7 +213,6 @@ const MOBILE_STORE_CSS = `
       margin-top: auto !important;
     }
 
-    /* 5. Compact 2x2 Trust Strip */
     .st-sec .card.trust {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -188,7 +236,6 @@ const MOBILE_STORE_CSS = `
       font-weight: 700 !important;
     }
 
-    /* 6. Compact 2x2 How to Order Flow */
     .st-sec .how {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -219,12 +266,19 @@ const MOBILE_STORE_CSS = `
 `;
 
 export default function Store() {
-  const rows = getDb()
-    .prepare('SELECT * FROM store_products ORDER BY popularity DESC')
-    .all();
+  let products = FALLBACK_PRODUCTS;
 
-  // Strip pricing fields so prices are never exposed in the client payload
-  const products = rows.map(({ price, ...rest }) => rest);
+  try {
+    const rows = getDb()
+      .prepare('SELECT * FROM store_products ORDER BY popularity DESC')
+      .all();
+
+    if (rows && rows.length) {
+      products = rows.map(({ price, ...rest }) => rest);
+    }
+  } catch (err) {
+    console.error('Store DB unavailable on serverless runtime, using fallback products:', err);
+  }
 
   return (
     <>

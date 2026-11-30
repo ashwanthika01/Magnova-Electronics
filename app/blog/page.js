@@ -18,6 +18,53 @@ const fmtDate = (d) =>
     year: 'numeric',
   });
 
+const FALLBACK_POSTS = [
+  {
+    id: 1,
+    slug: 'selecting-right-toroidal-core-material',
+    title: 'How to Select the Right Toroidal Core Material for Power Applications',
+    category: BLOG_CATEGORIES[0] || 'Product Knowledge',
+    excerpt:
+      'Compare Silicon Steel, Ferrite, Sendust, and Nanocrystalline cores across frequency, saturation flux density, and thermal efficiency.',
+    image: '/images/banner-toroid.jpg',
+    published_at: '2026-11-12',
+    read_minutes: 5,
+  },
+  {
+    id: 2,
+    slug: 'thermal-management-in-high-frequency-magnetics',
+    title: 'Thermal Management Strategies in High-Frequency Transformers & Inductors',
+    category: BLOG_CATEGORIES[1] || 'Design & Engineering',
+    excerpt:
+      'Practical techniques to minimize copper eddy-current losses, core heating, and hotspot rise in compact SMPS and EV magnetics.',
+    image: '/images/hero-products.jpg',
+    published_at: '2026-10-28',
+    read_minutes: 6,
+  },
+  {
+    id: 3,
+    slug: 'ppap-readiness-for-custom-magnetic-components',
+    title: 'PPAP Readiness Checklist for Custom Magnetic Components',
+    category: BLOG_CATEGORIES[2] || 'Quality & Standards',
+    excerpt:
+      'Key steps from DFMEA and Control Plan preparation to MSA and Cp/Cpk capability studies for hassle-free OEM production approval.',
+    image: '/images/cap-manufacturing.jpg',
+    published_at: '2026-10-10',
+    read_minutes: 4,
+  },
+  {
+    id: 4,
+    slug: 'reducing-emi-with-common-mode-chokes',
+    title: 'Reducing Conducted EMI with Custom Common Mode Chokes',
+    category: BLOG_CATEGORIES[0] || 'Product Knowledge',
+    excerpt:
+      'Understanding differential vs. common-mode noise suppression and winding techniques for industrial drives and power supplies.',
+    image: '/images/toroidal-2.jpg',
+    published_at: '2026-09-22',
+    read_minutes: 5,
+  },
+];
+
 const MOBILE_BLOG_CSS = `
   @media (max-width: 768px) {
     .bl-sec {
@@ -35,7 +82,6 @@ const MOBILE_BLOG_CSS = `
       min-width: 0;
     }
 
-    /* Horizontal Slide Filter Strip on Mobile */
     .bl-sec .cat {
       display: flex !important;
       flex-direction: row !important;
@@ -76,7 +122,6 @@ const MOBILE_BLOG_CSS = `
       color: #ffffff !important;
     }
 
-    /* Header + Search Bar Stack Cleanly */
     .bl-sec .row {
       flex-direction: column !important;
       align-items: stretch !important;
@@ -99,7 +144,6 @@ const MOBILE_BLOG_CSS = `
       min-width: 0;
     }
 
-    /* 2x2 Grid for Blog Posts on Mobile */
     .bl-sec .grid.g3 {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -165,7 +209,6 @@ const MOBILE_BLOG_CSS = `
       font-size: 11.5px !important;
     }
 
-    /* Compact Subscribe CTA on Mobile */
     .bl-sec .cta .wrap.sub {
       padding: 18px 16px !important;
       flex-direction: column !important;
@@ -186,27 +229,48 @@ export default async function Blog({ searchParams }) {
   const q = (sp?.q || '').trim();
   const page = Math.max(1, parseInt(sp?.page, 10) || 1);
 
-  const where = [];
-  const args = [];
-  if (cat) {
-    where.push('category=?');
-    args.push(cat);
+  let posts = [];
+  let total = 0;
+
+  try {
+    const where = [];
+    const args = [];
+    if (cat) {
+      where.push('category=?');
+      args.push(cat);
+    }
+    if (q) {
+      where.push('(title LIKE ? OR excerpt LIKE ?)');
+      args.push(`%${q}%`, `%${q}%`);
+    }
+    const W = where.length ? 'WHERE ' + where.join(' AND ') : '';
+
+    const db = getDb();
+
+    try {
+      syncNewBlogNotifications();
+    } catch (syncErr) {
+      console.error('Newsletter sync skipped on serverless runtime:', syncErr);
+    }
+
+    total = db.prepare(`SELECT COUNT(*) c FROM blog_posts ${W}`).get(...args).c;
+    posts = db
+      .prepare(`SELECT * FROM blog_posts ${W} ORDER BY published_at DESC LIMIT ? OFFSET ?`)
+      .all(...args, PER, (page - 1) * PER);
+  } catch (err) {
+    console.error('Blog DB unavailable on serverless runtime, using fallback posts:', err);
+    const filtered = FALLBACK_POSTS.filter((p) => {
+      const matchCat = !cat || p.category === cat;
+      const matchQ =
+        !q ||
+        p.title.toLowerCase().includes(q.toLowerCase()) ||
+        p.excerpt.toLowerCase().includes(q.toLowerCase());
+      return matchCat && matchQ;
+    });
+    total = filtered.length;
+    posts = filtered.slice((page - 1) * PER, page * PER);
   }
-  if (q) {
-    where.push('(title LIKE ? OR excerpt LIKE ?)');
-    args.push(`%${q}%`, `%${q}%`);
-  }
-  const W = where.length ? 'WHERE ' + where.join(' AND ') : '';
 
-  const db = getDb();
-
-  // Automatically email subscribers if any newly added post has not been sent yet
-  syncNewBlogNotifications();
-
-  const total = db.prepare(`SELECT COUNT(*) c FROM blog_posts ${W}`).get(...args).c;
-  const posts = db
-    .prepare(`SELECT * FROM blog_posts ${W} ORDER BY published_at DESC LIMIT ? OFFSET ?`)
-    .all(...args, PER, (page - 1) * PER);
   const pages = Math.max(1, Math.ceil(total / PER));
 
   const href = (o) => {

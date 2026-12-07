@@ -3,8 +3,41 @@ import Icon from '@/components/Icon';
 import { Banner, Crumbs } from '@/components/PageBanner';
 
 export const metadata = {
-  title: 'Terms & Conditions | Magnova Electronics',
-  description: 'Terms and conditions for using the Magnova website and online store.',
+  title: 'Terms & Conditions | Website, Orders & Custom Magnetics Terms',
+  description:
+    'Read the Terms & Conditions governing the use of Magnova Electronics’ website, online store orders, custom magnetics quotations, intellectual property protection, and warranty terms.',
+  keywords: [
+    'Magnova Electronics Terms and Conditions',
+    'Custom Magnetics Order Terms India',
+    'Magnova Online Store Terms',
+    'Transformer Quotation Terms Coimbatore',
+    'Magnova Commercial Guidelines',
+  ],
+  alternates: {
+    canonical: '/terms-and-conditions',
+  },
+  openGraph: {
+    title: 'Terms & Conditions | Magnova Electronics',
+    description:
+      'Clear guidelines for using the Magnova Electronics website, online store, quotations, and custom engineering services.',
+    url: '/terms-and-conditions',
+    type: 'website',
+    images: [
+      {
+        url: '/images/banner-toroid.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Magnova Electronics Terms and Conditions',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms & Conditions | Magnova Electronics',
+    description:
+      'Terms and conditions governing website usage, online orders, and custom magnetic component quotations at Magnova Electronics.',
+    images: ['/images/banner-toroid.jpg'],
+  },
 };
 
 /* ===== EDIT THESE ===== */

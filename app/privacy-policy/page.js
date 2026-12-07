@@ -3,8 +3,41 @@ import Icon from '@/components/Icon';
 import { Banner, Crumbs } from '@/components/PageBanner';
 
 export const metadata = {
-  title: 'Privacy Policy | Magnova Electronics',
-  description: 'How Magnova collects, uses and protects your personal information.',
+  title: 'Privacy Policy | Data Protection & DPDP Act 2023 Compliance',
+  description:
+    'Read Magnova Electronics’ Privacy Policy to understand how we collect, use, store, and safeguard your personal and business information under India’s Digital Personal Data Protection Act, 2023.',
+  keywords: [
+    'Magnova Electronics Privacy Policy',
+    'DPDP Act 2023 Compliance India',
+    'Magnova Data Protection Policy',
+    'Magnetic Components Store Privacy',
+    'Customer Data Security Magnova',
+  ],
+  alternates: {
+    canonical: '/privacy-policy',
+  },
+  openGraph: {
+    title: 'Privacy Policy | Magnova Electronics',
+    description:
+      'Transparent, responsible data protection for Magnova Electronics customers and partners—zero data selling and full DPDP Act 2023 compliance.',
+    url: '/privacy-policy',
+    type: 'website',
+    images: [
+      {
+        url: '/images/banner-toroid.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Magnova Electronics Privacy Policy',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Privacy Policy | Magnova Electronics',
+    description:
+      'How Magnova Electronics collects, uses, and protects your business and personal information.',
+    images: ['/images/banner-toroid.jpg'],
+  },
 };
 
 /* ===== EDIT THESE ===== */

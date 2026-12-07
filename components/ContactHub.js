@@ -13,7 +13,7 @@ export default function ContactHub() {
   const primaryPhoneHref = `tel:${(phones[0] || '').replace(/\s+/g, '')}`;
   const primaryEmailHref = `mailto:${emails[0] || ''}`;
   const mapDirectionsHref =
-    'https://www.openstreetmap.org/?mlat=11.0168&mlon=76.9558#map=15/11.0168/76.9558';
+    'https://www.openstreetmap.org/?mlat=11.1585&mlon=76.9465#map=17/11.1585/76.9465';
 
   const handleCopy = (e, text) => {
     e.preventDefault();
@@ -210,7 +210,7 @@ export default function ContactHub() {
                 <iframe
                   title="Magnova location"
                   loading="lazy"
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=76.85%2C10.93%2C77.1%2C11.1&layer=mapnik&marker=11.0168%2C76.9558"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=76.9390%2C11.1530%2C76.9540%2C11.1640&layer=mapnik&marker=11.1585%2C76.9465"
                 />
               </div>
             </div>

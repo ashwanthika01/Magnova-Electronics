@@ -66,6 +66,7 @@ export default function Home() {
       </div></section>
       <section className="why"><div className="wrap"><h3>Why Choose Magnova?</h3>{WHY.map(([i, t]) => <div className="it" key={t}><Icon name={i} size={32} className="" />{t}</div>)}</div></section>
       <Cta title="Have a Requirement?" text="Get in touch with our team for customised magnetic solutions." />
-    </>
+
+      </>
   );
 }

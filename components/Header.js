@@ -18,11 +18,6 @@ const ENGINEERING_SERVICES = [
     icon: 'clipboard',
   },
   {
-    label: 'SOP preparation',
-    href: '/engineering-services/sop-preparation',
-    icon: 'file',
-  },
-  {
     label: 'Lean line Setup',
     href: '/engineering-services/lean-line-setup',
     icon: 'layers',
@@ -290,6 +285,13 @@ export default function Header() {
           </div>
         </div>
       </div>
+
+      <style jsx global>{`
+        .hdr .logo img {
+          transform: scale(1.25);
+          transform-origin: left center;
+        }
+      `}</style>
     </header>
   );
 }

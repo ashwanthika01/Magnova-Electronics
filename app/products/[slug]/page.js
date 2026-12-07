@@ -6,10 +6,63 @@ import { Banner, Crumbs } from '@/components/PageBanner';
 import { PRODUCTS } from '@/lib/data';
 
 export const generateStaticParams = () => PRODUCTS.map((p) => ({ slug: p.slug }));
-export const generateMetadata = ({ params }) => ({ title: PRODUCTS.find((p) => p.slug === params.slug)?.name });
 
-export default function ProductPage({ params }) {
-  const p = PRODUCTS.find((x) => x.slug === params.slug);
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const p = PRODUCTS.find((x) => x.slug === resolvedParams?.slug);
+
+  if (!p) {
+    return {
+      title: 'Product Not Found',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const description =
+    p.intro?.[0] ||
+    `High-performance ${p.name} manufactured by Magnova Electronics for industrial, renewable, and power electronics applications.`;
+  const ogImage = p.images?.[0] || '/images/hero-products.jpg';
+
+  return {
+    title: `${p.name} | Specifications, Applications & Custom Design`,
+    description,
+    keywords: [
+      p.name,
+      `${p.name} Manufacturer India`,
+      `${p.name} Coimbatore`,
+      ...(p.tags || []),
+      'Magnova Electronics',
+      'Custom Magnetic Components',
+    ],
+    alternates: {
+      canonical: `/products/${p.slug}`,
+    },
+    openGraph: {
+      title: `${p.name} | Magnova Electronics`,
+      description,
+      url: `/products/${p.slug}`,
+      type: 'website',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${p.name} - Magnova Electronics`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${p.name} | Magnova Electronics`,
+      description,
+      images: [ogImage],
+    },
+  };
+}
+
+export default async function ProductPage({ params }) {
+  const resolvedParams = await params;
+  const p = PRODUCTS.find((x) => x.slug === resolvedParams?.slug);
   if (!p) notFound();
   return (
     <>

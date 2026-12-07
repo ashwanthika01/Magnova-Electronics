@@ -2,7 +2,44 @@ import ProductCard from '@/components/ProductCard';
 import Icon from '@/components/Icon';
 import { Banner, Crumbs, Cta, H2 } from '@/components/PageBanner';
 import { PRODUCTS, PROMISES } from '@/lib/data';
-export const metadata = { title: 'Our Products' };
+export const metadata = {
+  title: 'Our Products | Toroidal Transformers, Inductors & Custom Magnetics',
+  description:
+    'Explore Magnova Electronics’ product catalogue: toroidal power transformers, inductors, high-frequency transformers, SMPS transformers, current transformers, and custom magnetic components.',
+  keywords: [
+    'Magnova Electronics Products',
+    'Toroidal Transformers India',
+    'Power & Filter Inductors',
+    'High Frequency Ferrite Transformers',
+    'SMPS Transformers Manufacturer',
+    'Custom Magnetic Components Coimbatore',
+  ],
+  alternates: {
+    canonical: '/products',
+  },
+  openGraph: {
+    title: 'Our Products | Magnova Electronics',
+    description:
+      'Comprehensive range of high-performance magnetic components for power, control, renewable energy, and industrial electronics applications.',
+    url: '/products',
+    type: 'website',
+    images: [
+      {
+        url: '/images/hero-products.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Magnova Electronics Product Catalogue',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Our Products | Magnova Electronics',
+    description:
+      'Toroidal transformers, inductors, high-frequency transformers, SMPS transformers, and custom magnetics.',
+    images: ['/images/hero-products.jpg'],
+  },
+};
 
 export default function Products() {
   return (

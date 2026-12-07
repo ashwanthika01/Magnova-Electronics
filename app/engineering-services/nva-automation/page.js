@@ -19,12 +19,6 @@ const SERVICES_NAV = [
     icon: 'check',
   },
   {
-    label: 'SOP Preparation',
-    shortLabel: 'SOP Preparation',
-    href: '/engineering-services/sop-preparation',
-    icon: 'layers',
-  },
-  {
     label: 'Lean Line Setup',
     shortLabel: 'Lean Line Setup',
     href: '/engineering-services/lean-line-setup',

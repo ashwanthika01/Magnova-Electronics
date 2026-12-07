@@ -3,7 +3,44 @@ import StoreClient from '@/components/StoreClient';
 import { Banner, Crumbs } from '@/components/PageBanner';
 import { getDb } from '@/lib/db';
 
-export const metadata = { title: 'Online Store' };
+export const metadata = {
+  title: 'Online Store | Order Toroidal Transformers, Inductors & Magnetics',
+  description:
+    'Browse and order standard toroidal power transformers, high-frequency ferrite transformers, common mode chokes, and power line filter inductors online from Magnova Electronics.',
+  keywords: [
+    'Magnova Online Store',
+    'Buy Toroidal Transformers Online India',
+    'High Frequency Ferrite Transformers Store',
+    'Common Mode Chokes Inductors Online',
+    'Power Line Filter Inductors',
+    'Magnetic Components Online Store Coimbatore',
+  ],
+  alternates: {
+    canonical: '/online-store',
+  },
+  openGraph: {
+    title: 'Magnova Online Store | Standard Magnetic Components',
+    description:
+      'Select quality-tested toroidal transformers, inductors, and high-frequency magnetics online with reliable shipping and engineering support.',
+    url: '/online-store',
+    type: 'website',
+    images: [
+      {
+        url: '/images/hero-products.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Magnova Electronics Online Store',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Magnova Online Store | Standard Magnetic Components',
+    description:
+      'Order standard toroidal transformers, common mode chokes, and inductors online from Magnova Electronics.',
+    images: ['/images/hero-products.jpg'],
+  },
+};
 export const dynamic = 'force-dynamic';
 
 const FALLBACK_PRODUCTS = [

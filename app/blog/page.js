@@ -6,7 +6,44 @@ import { getDb } from '@/lib/db';
 import { BLOG_CATEGORIES } from '@/lib/data';
 import { syncNewBlogNotifications } from '@/lib/newsletter';
 
-export const metadata = { title: 'Blog' };
+export const metadata = {
+  title: 'Blog | Magnetics Engineering Insights & Application Notes',
+  description:
+    'Read technical articles, core material guides, thermal management strategies, EMI suppression notes, and industry updates from Magnova Electronics.',
+  keywords: [
+    'Magnova Electronics Blog',
+    'Toroidal Core Material Selection',
+    'High Frequency Magnetics Thermal Management',
+    'Common Mode Choke EMI Reduction',
+    'Transformer PPAP & Quality Standards',
+    'Power Electronics Application Notes',
+  ],
+  alternates: {
+    canonical: '/blog',
+  },
+  openGraph: {
+    title: 'Magnova Blog | Technical Insights & Magnetics Application Notes',
+    description:
+      'In-depth engineering guides on toroidal transformers, ferrite core materials, EMI filtering, and power electronics design from Magnova Electronics.',
+    url: '/blog',
+    type: 'website',
+    images: [
+      {
+        url: '/images/banner-toroid.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Magnova Electronics Technical Blog',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Magnova Blog | Technical Insights & Magnetics Application Notes',
+    description:
+      'Technical articles and application notes on toroidal transformers, inductors, and custom magnetics.',
+    images: ['/images/banner-toroid.jpg'],
+  },
+};
 export const dynamic = 'force-dynamic';
 
 const PER = 6;

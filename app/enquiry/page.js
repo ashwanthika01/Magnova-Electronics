@@ -2,7 +2,45 @@ import EnquiryForm from '@/components/EnquiryForm';
 import Icon from '@/components/Icon';
 import { Banner, Crumbs } from '@/components/PageBanner';
 import { ENQUIRY_WHY } from '@/lib/data';
-export const metadata = { title: 'Product Enquiry' };
+
+
+export const metadata = {
+  title: 'Product Enquiry | Request Custom Magnetics & Transformer Quotes',
+  description:
+    'Submit a product enquiry to Magnova Electronics for custom toroidal transformers, inductors, high-frequency ferrite transformers, and SMPS magnetics.',
+  keywords: [
+    'Magnova Product Enquiry',
+    'Custom Toroidal Transformer Quote',
+    'Magnetic Component Quotation India',
+    'Request Quote Inductors Transformers',
+    'Custom Magnetics Specification Enquiry',
+  ],
+  alternates: {
+    canonical: '/enquiry',
+  },
+  openGraph: {
+    title: 'Product Enquiry | Magnova Electronics',
+    description:
+      'Share your specifications or drawings with Magnova Electronics for customized magnetic solutions, fast engineering response, and competitive quotations.',
+    url: '/enquiry',
+    type: 'website',
+    images: [
+      {
+        url: '/images/toroidal-3.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Magnova Electronics Product Enquiry',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Product Enquiry | Magnova Electronics',
+    description:
+      'Request a custom quotation for toroidal transformers, inductors, and high-frequency magnetic components.',
+    images: ['/images/toroidal-3.jpg'],
+  },
+};
 
 export default function Enquiry({ searchParams }) {
   return (

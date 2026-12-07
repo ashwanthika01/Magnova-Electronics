@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Icon from './Icon';
 import { COMPANY, PRODUCTS } from '@/lib/data';
 
-// Replace with Ashwanthika's portfolio / LinkedIn / website URL
+// Portfolio designer's LinkedIn profile URL
 const DESIGNER_URL = 'https://www.linkedin.com/in/ashwanthika-govindaraja-49a084271/';
 
 export default function Footer() {
@@ -112,7 +112,7 @@ export default function Footer() {
           </nav>
 
           <span className="bot-credit">
-            Designed with ❤️ by{' '}
+            Designed by{' '}
             <a href={DESIGNER_URL} target="_blank" rel="noopener noreferrer">
               Ashwanthika Govindaraja
             </a>

@@ -20,12 +20,6 @@ const SERVICES_NAV = [
     icon: 'check',
   },
   {
-    label: 'SOP Preparation',
-    shortLabel: 'SOP Preparation',
-    href: '/engineering-services/sop-preparation',
-    icon: 'layers',
-  },
-  {
     label: 'Lean Line Setup',
     shortLabel: 'Lean Line Setup',
     href: '/engineering-services/lean-line-setup',
@@ -153,7 +147,7 @@ export default function DesignSupportForMagnetics() {
 
               <div className="es-intro-img">
                 <img
-                  src="/images/hero-products.jpg"
+                  src="/images/design.jpg"
                   alt="Custom Toroidal, High Frequency, and Current Transformers"
                 />
               </div>

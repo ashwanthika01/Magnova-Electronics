@@ -2,7 +2,43 @@ import EnquiryForm from '@/components/EnquiryForm';
 import Icon from '@/components/Icon';
 import { Banner, Crumbs } from '@/components/PageBanner';
 import { COMPANY, FAQ, HELP } from '@/lib/data';
-export const metadata = { title: 'Need Assistance?' };
+export const metadata = {
+  title: 'Technical Assistance & Magnetics Design Support',
+  description:
+    'Get technical assistance from Magnova Electronics for toroidal transformer selection, custom magnetic design, datasheet review, application guidance, and engineering FAQs.',
+  keywords: [
+    'Magnova Technical Assistance',
+    'Custom Toroidal Transformer Design',
+    'Magnetic Component Selection Support',
+    'Transformer Engineering Support India',
+    'Custom Magnetics FAQ',
+  ],
+  alternates: {
+    canonical: '/assistance',
+  },
+  openGraph: {
+    title: 'Technical Assistance & Custom Magnetics Support | Magnova Electronics',
+    description:
+      'Talk to our magnetics engineering team for product selection, custom transformer design, datasheet reviews, and application support.',
+    url: '/assistance',
+    type: 'website',
+    images: [
+      {
+        url: '/images/hero-products.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Magnova Electronics Technical Assistance',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Technical Assistance & Magnetics Design Support | Magnova Electronics',
+    description:
+      'Get expert engineering help with toroidal transformers, inductors, and custom magnetic component specifications.',
+    images: ['/images/hero-products.jpg'],
+  },
+};
 
 export default function Assistance() {
   return (

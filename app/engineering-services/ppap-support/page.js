@@ -20,12 +20,6 @@ const SERVICES_NAV = [
     active: true,
   },
   {
-    label: 'SOP Preparation',
-    shortLabel: 'SOP Preparation',
-    href: '/engineering-services/sop-preparation',
-    icon: 'layers',
-  },
-  {
     label: 'Lean Line Setup',
     shortLabel: 'Lean Line Setup',
     href: '/engineering-services/lean-line-setup',
@@ -164,7 +158,7 @@ export default function PpapSupportPage() {
 
               <div className="es-intro-img">
                 <img
-                  src="/images/hero-products.jpg"
+                  src="/images/ppap.webp"
                   alt="Engineering Products Qualified Through PPAP"
                 />
               </div>

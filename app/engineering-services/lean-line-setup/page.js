@@ -19,12 +19,6 @@ const SERVICES_NAV = [
     icon: 'check',
   },
   {
-    label: 'SOP Preparation',
-    shortLabel: 'SOP Preparation',
-    href: '/engineering-services/sop-preparation',
-    icon: 'layers',
-  },
-  {
     label: 'Lean Line Setup',
     shortLabel: 'Lean Line Setup',
     href: '/engineering-services/lean-line-setup',
@@ -165,7 +159,7 @@ export default function LeanLineSetupPage() {
 
               <div className="es-intro-img">
                 <img
-                  src="/images/hero-products.jpg"
+                  src="/images/lean.webp"
                   alt="Lean Manufacturing Line Setup for Magnetic Components"
                 />
               </div>

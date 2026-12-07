@@ -5,6 +5,86 @@ import { useEffect, useRef, useState } from 'react';
 import { HERO_SLIDES } from '@/lib/data';
 import Icon from './Icon';
 
+/* Luminous copper-amber light wave scoped strictly to the open left margin (never over text or product) */
+function HeroLightWaves() {
+  return (
+    <svg
+      className="hx-waves"
+      viewBox="0 0 1440 420"
+      fill="none"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id="hxAmbientGlow" cx="16%" cy="55%" r="42%">
+          <stop offset="0%" stopColor="#8c3b0e" stopOpacity="0.55" />
+          <stop offset="55%" stopColor="#4c1f08" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#1b0a02" stopOpacity="0" />
+        </radialGradient>
+
+        <linearGradient id="hxWaveCore" x1="0%" y1="100%" x2="46%" y2="25%">
+          <stop offset="0%" stopColor="#eb5e01" stopOpacity="0" />
+          <stop offset="28%" stopColor="#ff8826" stopOpacity="0.72" />
+          <stop offset="58%" stopColor="#ffe7b3" stopOpacity="0.92" />
+          <stop offset="85%" stopColor="#f57c1f" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#eb5e01" stopOpacity="0" />
+        </linearGradient>
+
+        <linearGradient id="hxWaveRibbon" x1="0%" y1="95%" x2="48%" y2="30%">
+          <stop offset="0%" stopColor="#c94b00" stopOpacity="0" />
+          <stop offset="35%" stopColor="#f79433" stopOpacity="0.4" />
+          <stop offset="72%" stopColor="#ffcf87" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="#c94b00" stopOpacity="0" />
+        </linearGradient>
+
+        <filter id="hxWaveBlur" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+
+        <filter id="hxSoftGlow" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="12" />
+        </filter>
+      </defs>
+
+      {/* Warm atmospheric radial glow on the far left */}
+      <rect width="1440" height="420" fill="url(#hxAmbientGlow)" />
+
+      {/* Broad soft outer light aura sweeping along the lower-left curve */}
+      <path
+        d="M -40 410 C 95 375, 210 345, 360 355 C 475 362, 560 390, 640 425"
+        stroke="url(#hxWaveCore)"
+        strokeWidth="18"
+        filter="url(#hxSoftGlow)"
+        opacity="0.55"
+      />
+
+      {/* Secondary translucent ribbon along bottom-left */}
+      <path
+        d="M -60 425 C 85 390, 225 365, 385 375 C 495 382, 575 405, 650 432"
+        stroke="url(#hxWaveRibbon)"
+        strokeWidth="7"
+        filter="url(#hxWaveBlur)"
+      />
+
+      {/* Fine lower filament wave */}
+      <path
+        d="M -20 432 C 115 398, 240 378, 395 388 C 495 395, 565 412, 625 435"
+        stroke="url(#hxWaveRibbon)"
+        strokeWidth="1.8"
+        opacity="0.65"
+      />
+
+      {/* Primary bright gold energy streak tucked neatly below the CTA */}
+      <path
+        d="M -40 410 C 95 375, 210 345, 360 355 C 475 362, 560 390, 640 425"
+        stroke="url(#hxWaveCore)"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export default function HeroSlider() {
   const [i, setI] = useState(0);
 
@@ -30,60 +110,70 @@ export default function HeroSlider() {
   return (
     <div className="hx-outer">
       <section className="hx-card" aria-roledescription="carousel">
-        {HERO_SLIDES.map((s, k) => (
-          <div
-            key={k}
-            className={`hx-slide ${k === i ? 'on' : ''} ${
-              k === prevI.current ? 'prev' : ''
-            }`}
-            aria-hidden={k !== i}
-          >
-            <img src={s.img} alt="" className="hx-img" />
+        {/* Flowing luminous wave backdrop scoped away from text and product */}
+        <HeroLightWaves />
 
-            <div className="hx-shade" />
+        {HERO_SLIDES.map((s, k) => {
+          const slideImg = k === 2 ? '/images/third-hero.png' : s.img;
 
-            <div className="hx-inner">
-              <div className="hx-content">
-                <h2 className="hx-title">
-                  {s.title}
-                  <span className="hx-accent">{s.accent}</span>
-                </h2>
+          return (
+            <div
+              key={k}
+              className={`hx-slide ${k === i ? 'on' : ''} ${
+                k === prevI.current ? 'prev' : ''
+              }`}
+              aria-hidden={k !== i}
+            >
+              {/* Full-height right-aligned image wrapper with soft left feather */}
+              <div className="hx-img-wrap">
+                <img src={slideImg} alt="" className="hx-img" />
+              </div>
 
-                {/* Golden curved swoosh matching reference design */}
-                <svg
-                  className="hx-swoosh"
-                  viewBox="0 0 360 18"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id={`hxGrad-${k}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#d9771e" stopOpacity="0.2" />
-                      <stop offset="50%" stopColor="#f7b24d" stopOpacity="1" />
-                      <stop offset="100%" stopColor="#d9771e" stopOpacity="0.2" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M 4 15 Q 180 1 356 15 Q 180 6 4 15 Z"
-                    fill={`url(#hxGrad-${k})`}
-                  />
-                </svg>
+              <div className="hx-shade" />
 
-                <p className="hx-text">{s.text}</p>
+              <div className="hx-inner">
+                <div className="hx-content">
+                  <h2 className="hx-title">
+                    {s.title}
+                    <span className="hx-accent">{s.accent}</span>
+                  </h2>
 
-                <Link
-                  href="/products"
-                  className="hx-cta"
-                  tabIndex={k === i ? 0 : -1}
-                >
-                  <span>Explore Products</span>
-                  <Icon name="right" size={16} className="" />
-                </Link>
+                  {/* Golden curved swoosh matching reference design */}
+                  <svg
+                    className="hx-swoosh"
+                    viewBox="0 0 360 18"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id={`hxGrad-${k}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#d9771e" stopOpacity="0.2" />
+                        <stop offset="50%" stopColor="#f7b24d" stopOpacity="1" />
+                        <stop offset="100%" stopColor="#d9771e" stopOpacity="0.2" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M 4 15 Q 180 1 356 15 Q 180 6 4 15 Z"
+                      fill={`url(#hxGrad-${k})`}
+                    />
+                  </svg>
+
+                  <p className="hx-text">{s.text}</p>
+
+                  <Link
+                    href="/products"
+                    className="hx-cta"
+                    tabIndex={k === i ? 0 : -1}
+                  >
+                    <span>Explore Products</span>
+                    <Icon name="right" size={16} className="" />
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
 
         <div className="hx-dots">
           {HERO_SLIDES.map((_, k) => (
@@ -97,16 +187,31 @@ export default function HeroSlider() {
         </div>
       </section>
 
-      {/* ===== ZOOM EFFECT (global so keyframes can never be scoped away) ===== */}
+      {/* ===== ZOOM EFFECT & SEAMLESS BLEND (global so keyframes can never be scoped away) ===== */}
       <style jsx global>{`
         @keyframes hxKenBurns {
           0% {
             transform: scale(1) translate3d(0, 0, 0);
-            filter: brightness(0.95) saturate(1.02);
+            filter: brightness(0.97) saturate(1.04);
           }
           100% {
-            transform: scale(1.08) translate3d(-1%, 0, 0);
-            filter: brightness(1.04) saturate(1.12);
+            transform: scale(1.05) translate3d(-0.5%, 0, 0);
+            filter: brightness(1.04) saturate(1.1);
+          }
+        }
+
+        @keyframes hxWaveDrift {
+          0% {
+            transform: translate3d(0, 0, 0);
+            opacity: 0.85;
+          }
+          50% {
+            transform: translate3d(0.6%, -1%, 0);
+            opacity: 1;
+          }
+          100% {
+            transform: translate3d(0, 0, 0);
+            opacity: 0.85;
           }
         }
 
@@ -132,6 +237,41 @@ export default function HeroSlider() {
           }
         }
 
+        .hx-outer .hx-waves {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 0;
+          pointer-events: none;
+          animation: hxWaveDrift 9s ease-in-out infinite;
+        }
+
+        /* Full-height right-aligned image container with soft left fade so no border shows */
+        .hx-outer .hx-img-wrap {
+          position: absolute;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          width: 74%;
+          height: 100%;
+          overflow: hidden;
+          -webkit-mask-image: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(0, 0, 0, 0.3) 14%,
+            rgba(0, 0, 0, 0.85) 28%,
+            #000000 42%
+          );
+          mask-image: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(0, 0, 0, 0.3) 14%,
+            rgba(0, 0, 0, 0.85) 28%,
+            #000000 42%
+          );
+        }
+
         .hx-outer .hx-img {
           position: absolute;
           inset: 0;
@@ -140,7 +280,7 @@ export default function HeroSlider() {
           object-fit: cover;
           object-position: right center;
           display: block;
-          transform-origin: 78% 50%;
+          transform-origin: 85% 50%;
           will-change: transform;
           backface-visibility: hidden;
         }
@@ -165,6 +305,42 @@ export default function HeroSlider() {
         .hx-outer .hx-slide.on .hx-cta {
           animation: hxRise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s backwards;
         }
+
+        /* Mobile View (<= 768px): Unchanged */
+        @media (max-width: 768px) {
+          @keyframes hxKenBurnsMobile {
+            0% {
+              transform: scale(1) translate3d(0, 0, 0);
+              filter: brightness(0.95) saturate(1.02);
+            }
+            100% {
+              transform: scale(1.08) translate3d(-1%, 0, 0);
+              filter: brightness(1.04) saturate(1.12);
+            }
+          }
+
+          .hx-outer .hx-waves {
+            display: none;
+          }
+
+          .hx-outer .hx-img-wrap {
+            inset: 0;
+            left: 0;
+            width: 100%;
+            -webkit-mask-image: none;
+            mask-image: none;
+          }
+
+          .hx-outer .hx-img {
+            object-position: 75% center;
+            transform-origin: 78% 50%;
+          }
+
+          .hx-outer .hx-slide.on .hx-img,
+          .hx-outer .hx-slide.prev .hx-img {
+            animation: hxKenBurnsMobile 8s linear forwards;
+          }
+        }
       `}</style>
 
       <style jsx>{`
@@ -181,13 +357,19 @@ export default function HeroSlider() {
           min-height: 290px;
           max-height: 430px;
           overflow: hidden;
-          background: #231005;
+          background: radial-gradient(
+            ellipse at 25% 50%,
+            #4a1d07 0%,
+            #260f04 55%,
+            #140702 100%
+          );
           border-bottom: 2px solid #5a3219;
         }
 
         .hx-slide {
           position: absolute;
           inset: 0;
+          z-index: 1;
           opacity: 0;
           visibility: hidden;
           transition: opacity 0.8s ease, visibility 0.8s;
@@ -202,16 +384,16 @@ export default function HeroSlider() {
           visibility: visible;
         }
 
-        /* Keeps text readable on the left while leaving the right side 100% clear */
+        /* Clean dark backdrop behind the text so the light wave never interferes with readability */
         .hx-shade {
           position: absolute;
           inset: 0;
           background: linear-gradient(
             90deg,
-            rgba(28, 12, 4, 0.88) 0%,
-            rgba(44, 20, 7, 0.65) 36%,
-            rgba(44, 20, 7, 0.12) 56%,
-            rgba(0, 0, 0, 0) 72%
+            rgba(20, 8, 2, 0.78) 0%,
+            rgba(28, 11, 3, 0.56) 34%,
+            rgba(28, 11, 3, 0.14) 50%,
+            rgba(0, 0, 0, 0) 66%
           );
         }
 
@@ -238,7 +420,7 @@ export default function HeroSlider() {
           line-height: 1.12;
           letter-spacing: -0.015em;
           color: #ffffff;
-          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
         }
 
         .hx-accent {
@@ -259,7 +441,7 @@ export default function HeroSlider() {
           line-height: 1.5;
           color: #f7eadc;
           max-width: 540px;
-          text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+          text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
         }
 
         :global(.hx-cta) {
@@ -331,10 +513,7 @@ export default function HeroSlider() {
             aspect-ratio: auto;
             height: 340px;
             min-height: 0;
-          }
-
-          .hx-outer .hx-img {
-            object-position: 75% center;
+            background: #231005;
           }
 
           .hx-shade {

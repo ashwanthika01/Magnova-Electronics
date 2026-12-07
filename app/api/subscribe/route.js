@@ -14,7 +14,8 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
     }
 
-    const info = getDb()
+    const db = await getDb();
+    const info = await db
       .prepare('INSERT OR IGNORE INTO subscribers (email) VALUES (?)')
       .run(cleanEmail);
 

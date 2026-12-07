@@ -15,7 +15,7 @@ export async function GET(_req, { params }) {
 
 export async function POST(req, { params }) {
   const { action } = await params;
-  const db = getDb();
+  const db = await getDb();
   const body = await req.json().catch(() => ({}));
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
@@ -23,7 +23,7 @@ export async function POST(req, { params }) {
   if (action === 'logout') {
     const cookieStore = await cookies();
     const t = cookieStore.get(COOKIE)?.value;
-    if (t) db.prepare('DELETE FROM sessions WHERE token=?').run(t);
+    if (t) await db.prepare('DELETE FROM sessions WHERE token=?').run(t);
     const res = NextResponse.json({ ok: true });
     res.cookies.delete(COOKIE);
     return res;
@@ -40,14 +40,15 @@ export async function POST(req, { params }) {
   if (action === 'register') {
     const name = String(body.name || '').trim();
     if (!name) return NextResponse.json({ error: 'Name is required.' }, { status: 400 });
-    if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) {
+    if (await db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) {
       return NextResponse.json({ error: 'An account with this email already exists.' }, { status: 409 });
     }
 
     const { salt, hash } = hashPassword(password);
-    const id = db
+    const result = await db
       .prepare('INSERT INTO users (name,email,password_hash,salt) VALUES (?,?,?,?)')
-      .run(name, email, hash, salt).lastInsertRowid;
+      .run(name, email, hash, salt);
+    const id = result.lastInsertRowid;
     user = { id, name, email };
 
     // Send non-blocking welcome email upon registration
@@ -82,7 +83,7 @@ export async function POST(req, { params }) {
         .catch((err) => console.error('Registration welcome email failed:', err));
     }
   } else if (action === 'login') {
-    const row = db.prepare('SELECT * FROM users WHERE email=?').get(email);
+    const row = await db.prepare('SELECT * FROM users WHERE email=?').get(email);
     if (!row || !verifyPassword(password, row.salt, row.password_hash)) {
       return NextResponse.json({ error: 'Incorrect email or password.' }, { status: 401 });
     }
@@ -92,6 +93,6 @@ export async function POST(req, { params }) {
   }
 
   const res = NextResponse.json({ user });
-  res.cookies.set(COOKIE, createSession(user.id), cookieOpts);
+  res.cookies.set(COOKIE, await createSession(user.id), cookieOpts);
   return res;
 }

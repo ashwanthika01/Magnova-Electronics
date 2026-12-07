@@ -302,11 +302,12 @@ const MOBILE_STORE_CSS = `
   }
 `;
 
-export default function Store() {
+export default async function Store() {
   let products = FALLBACK_PRODUCTS;
 
   try {
-    const rows = getDb()
+    const db = await getDb();
+    const rows = await db
       .prepare('SELECT * FROM store_products ORDER BY popularity DESC')
       .all();
 

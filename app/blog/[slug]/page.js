@@ -8,12 +8,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function Post({ params }) {
   const { slug } = await params;
-  const db = getDb();
+  const db = await getDb();
 
   // Automatically notify subscribers if any newly added post hasn't been emailed yet
-  syncNewBlogNotifications();
+  await syncNewBlogNotifications();
 
-  const p = db.prepare('SELECT * FROM blog_posts WHERE slug=?').get(slug);
+  const p = await db.prepare('SELECT * FROM blog_posts WHERE slug=?').get(slug);
   if (!p) notFound();
 
   return (

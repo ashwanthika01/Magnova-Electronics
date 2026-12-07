@@ -16,7 +16,7 @@ export async function POST(req) {
       );
     }
 
-    const db = getDb();
+    const db = await getDb();
     const b = await req.json().catch(() => ({}));
     const s = (k) => String(b[k] || '').trim();
 
@@ -44,11 +44,11 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 });
     }
 
-    // Validate stock and line items from SQLite
+    // Validate stock and line items from Turso / SQLite
     let total = 0;
     const lines = [];
     for (const it of b.items) {
-      const p = db
+      const p = await db
         .prepare('SELECT id, name, spec, price, stock FROM store_products WHERE id = ?')
         .get(Number(it.id));
       const qty = Math.max(1, Math.min(999, parseInt(it.qty, 10) || 1));
@@ -77,26 +77,29 @@ export async function POST(req) {
       });
     }
 
-    const info = db.transaction(() => {
-      for (const l of lines) {
-        db.prepare('UPDATE store_products SET stock = stock - ? WHERE id = ?').run(l.qty, l.id);
-      }
-      return db
-        .prepare(
-          'INSERT INTO orders (user_id, name, email, phone, address, items, total) VALUES (?, ?, ?, ?, ?, ?, ?)'
-        )
-        .run(
+    // Execute stock deduction and order insertion atomically via libSQL batch
+    const batchStatements = [
+      ...lines.map((l) => ({
+        sql: 'UPDATE store_products SET stock = stock - ? WHERE id = ?',
+        args: [l.qty, l.id],
+      })),
+      {
+        sql: 'INSERT INTO orders (user_id, name, email, phone, address, items, total) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        args: [
           user.id,
           customer.name,
           customer.email,
           customer.phone,
           customer.address,
           JSON.stringify(lines),
-          total
-        );
-    })();
+          total,
+        ],
+      },
+    ];
 
-    const orderId = Number(info.lastInsertRowid);
+    const batchResults = await db.raw.batch(batchStatements, 'write');
+    const insertResult = batchResults[batchResults.length - 1];
+    const orderId = Number(insertResult.lastInsertRowid);
 
     // Send formatted order sheet + CSV attachment to company email
     try {

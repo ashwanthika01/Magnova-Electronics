@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import os from 'os';
 import path from 'path';
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
@@ -49,13 +50,22 @@ export async function POST(req) {
         return NextResponse.json({ error: 'File is larger than 10 MB.' }, { status: 400 });
       }
 
-      const dir = path.join(process.cwd(), 'uploads');
-      await fs.mkdir(dir, { recursive: true });
       const safe = `${Date.now()}-${path.basename(file.name).replace(/[^a-zA-Z0-9._-]/g, '_')}`;
       const buffer = Buffer.from(await file.arrayBuffer());
-      await fs.writeFile(path.join(dir, safe), buffer);
 
-      filePath = `uploads/${safe}`;
+      // Use /tmp on serverless environments (Vercel) since process.cwd() is read-only
+      try {
+        const dir = process.env.VERCEL
+          ? path.join(os.tmpdir(), 'magnova-uploads')
+          : path.join(process.cwd(), 'uploads');
+        await fs.mkdir(dir, { recursive: true });
+        await fs.writeFile(path.join(dir, safe), buffer);
+        filePath = `uploads/${safe}`;
+      } catch (fsErr) {
+        console.warn('Temporary disk write skipped, sending attachment via email only:', fsErr);
+        filePath = `email-attachment:${safe}`;
+      }
+
       attachmentName = file.name || safe;
       attachments.push({
         filename: attachmentName,
@@ -71,8 +81,9 @@ export async function POST(req) {
     const quantity = g('quantity');
     const deliveryDate = g('delivery_date');
 
-    // 1. Save enquiry to SQLite database
-    const info = getDb()
+    // 1. Save enquiry to Turso / SQLite database
+    const db = await getDb();
+    const info = await db
       .prepare(
         `INSERT INTO enquiries (type,product_category,application,name,company,email,phone,quantity,delivery_date,requirement,file_path)
          VALUES (?,?,?,?,?,?,?,?,?,?,?)`

@@ -282,16 +282,17 @@ export default async function Blog({ searchParams }) {
     }
     const W = where.length ? 'WHERE ' + where.join(' AND ') : '';
 
-    const db = getDb();
+    const db = await getDb();
 
     try {
-      syncNewBlogNotifications();
+      await syncNewBlogNotifications();
     } catch (syncErr) {
       console.error('Newsletter sync skipped on serverless runtime:', syncErr);
     }
 
-    total = db.prepare(`SELECT COUNT(*) c FROM blog_posts ${W}`).get(...args).c;
-    posts = db
+    const countRow = await db.prepare(`SELECT COUNT(*) c FROM blog_posts ${W}`).get(...args);
+    total = Number(countRow?.c || 0);
+    posts = await db
       .prepare(`SELECT * FROM blog_posts ${W} ORDER BY published_at DESC LIMIT ? OFFSET ?`)
       .all(...args, PER, (page - 1) * PER);
   } catch (err) {

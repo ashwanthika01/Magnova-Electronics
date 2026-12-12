@@ -27,8 +27,8 @@ export const metadata = {
   creator: 'Magnova Electronics',
   publisher: 'Magnova Electronics',
   icons: {
-    icon: '/images/icon.png',
-    apple: '/images/icon.png',
+    icon: '/images/logo.png',
+    apple: '/images/logo.png',
   },
   alternates: {
     canonical: '/',

@@ -1,6 +1,5 @@
-import type { MetadataRoute } from 'next'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default function sitemap() {
   const baseUrl = 'https://www.magnovaelectronics.com'
 
   const pages = [
@@ -30,5 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return pages.map((page) => ({
     url: `${baseUrl}${page}`,
     lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: page === '' ? 1 : 0.8,
   }))
 }

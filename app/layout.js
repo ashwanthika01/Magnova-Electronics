@@ -3,6 +3,8 @@ import Providers from '@/components/Providers';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ChatWidget from '@/components/ChatWidjet';
+import { GoogleAnalytics } from '@next/third-parties/google'
+
 
 export const metadata = {
   metadataBase: new URL('https://www.magnovaelectronics.com'),
@@ -103,6 +105,7 @@ export default function RootLayout({ children }) {
         </Providers>
         <ChatWidget />
       </body>
+      <GoogleAnalytics gaId="G-RYBDM1HEYD" />
     </html>
   );
 }
